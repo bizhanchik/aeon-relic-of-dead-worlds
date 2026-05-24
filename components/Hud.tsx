@@ -18,6 +18,8 @@ export default function Hud({
   setTurn: (n: number) => void;
 }) {
   const toastRef = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLParagraphElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<{ text: string; key: number } | null>(null);
 
   useEffect(() => {
@@ -30,9 +32,25 @@ export default function Hud({
         { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }
       );
       gsap.to(toastRef.current, { opacity: 0, y: -10, duration: 0.6, delay: 3.4, ease: "power2.in" });
+      // brief screen flash on each relic collected
+      gsap.fromTo(
+        flashRef.current,
+        { opacity: 0.5 },
+        { opacity: 0, duration: 0.7, ease: "power2.out" }
+      );
     });
     return () => ctx.revert();
   }, [lore]);
+
+  // pop the score on change
+  useEffect(() => {
+    if (score === 0 || !scoreRef.current) return;
+    gsap.fromTo(
+      scoreRef.current,
+      { scale: 1.5 },
+      { scale: 1, duration: 0.45, ease: "back.out(3)" }
+    );
+  }, [score]);
 
   const hold = (n: number) => (e: React.PointerEvent) => {
     e.preventDefault();
@@ -45,6 +63,15 @@ export default function Hud({
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
+      {/* relic-collected flash */}
+      <div
+        ref={flashRef}
+        className="absolute inset-0 opacity-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 55% at 50% 50%, rgba(34,211,238,0.18), transparent 70%)",
+        }}
+      />
       {/* top bar */}
       <div className="flex items-start justify-between p-5 md:p-7">
         <div>
@@ -55,7 +82,7 @@ export default function Hud({
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className="font-display text-3xl font-semibold leading-none text-aeon-cyan aeon-glow">
+            <p ref={scoreRef} className="font-display text-3xl font-semibold leading-none text-aeon-cyan aeon-glow">
               {score}
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-aeon-dim">relics</p>
