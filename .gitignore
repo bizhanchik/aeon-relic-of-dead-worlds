@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# imggen scratch output (raw generations; copied into public/)
+/output/
+scripts/gen-assets.log
